@@ -1,0 +1,25 @@
+# ── 빌드 산출물 (Arduino IDE / arduino-cli) ──────────
+build/
+*.hex
+*.elf
+*.bin
+*.eep
+*.o
+*.d
+
+# ── 편집기 · OS ──────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ── 비밀 (현재 이 저장소엔 없지만 2차 방어선) ────────
+secrets.h
+.env
+*.pem
+*.key
+
+# ── 로컬 전용 (공개 대상 아님) ───────────────────────
+local/
+.claude/

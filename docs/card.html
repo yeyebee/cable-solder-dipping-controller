@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>케이블 납 디핑기 · 결선과 동작</title>
+<style>
+:root{--paper:#f3f4ef;--white:#fdfef9;--ink:#182f30;--muted:#516361;--rule:#c6d1c9;--teal:#006451;--panel:#173b3b;--mint:#a2e6cc;--amber:#ffc56b;--mono:"IBM Plex Mono",Consolas,monospace;--body:"Inter","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 var(--body);word-break:keep-all}
+main,header,nav{max-width:1010px;margin:auto}
+.wrap{padding:0 clamp(16px,4vw,48px)}
+header{padding:clamp(34px,7vw,72px) 0 28px;border-bottom:2px solid var(--ink)}
+.meta,.mono,.log time,.pin-id,.reading strong,.speed,td.num{font-family:var(--mono)}
+.meta{margin:0 0 8px;color:var(--teal);font-size:.82rem}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(31px,5.5vw,57px);letter-spacing:-.075em;line-height:1.15}
+h2{font-size:clamp(23px,3.3vw,32px);letter-spacing:-.055em;line-height:1.3}
+h3{font-size:1rem}
+header p:last-child{margin-top:14px;color:var(--muted)}
+nav{display:flex;gap:23px;padding:13px 0;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:4px}
+nav a{font-weight:650;text-decoration:none;font-size:.91rem}
+a:hover{text-decoration:underline}
+section{margin:38px 0 52px;scroll-margin:16px}
+.cap{margin:5px 0 17px;color:var(--muted);font-size:.92rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #e68a28;outline-offset:3px}
+.sim{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--white)}
+.console{background:var(--panel);color:#f6faf3;padding:clamp(18px,3vw,30px);display:grid;gap:18px;align-content:start}
+.statusbar,.sim-tools,.log li,.board-tit{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.statusbar{align-items:flex-start}
+.statusbar strong{display:block;font-size:clamp(20px,2.8vw,27px);line-height:1.35}
+.statusbar small{display:block;color:#bbd4ce;font-size:.83rem;min-height:2.8em}
+.led-set{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#d6e9df;font-size:.83rem}
+.led{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #91a49b;background:#273431}
+.led.on{background:var(--amber);box-shadow:0 0 10px #ffc56b99}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gauge{min-width:0;border:1px solid #547571;border-radius:10px;padding:11px 8px 12px;overflow:hidden;background:#123031}
+.gauge figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;color:#e2eee8;font-size:.78rem;padding:0 4px;white-space:nowrap}
+.gauge figcaption b{font-size:.93rem;color:var(--mint)}
+.dial{display:block;width:100%;max-width:250px;margin:4px auto 0}
+.dial .ring{fill:none;stroke:#7da89f;stroke-width:1.5}
+.dial .tick{stroke:#bbd4ce;stroke-width:1.5}
+.dial .tick.move{stroke:var(--amber)}
+.dial text{font:8.5px var(--body);fill:#bbd4ce}
+.dial .needle{stroke:var(--mint);stroke-width:3;stroke-linecap:round}
+.dial .hub{fill:var(--mint)}
+.reading{text-align:center;line-height:1.35}
+.reading strong{font-size:1.3rem}
+.reading span{display:block;color:#bbd4ce;font-size:.78rem;min-height:1.35em}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.keys.three{grid-template-columns:1fr 1fr 1fr}
+.key{padding:10px 5px;border:1px solid #a4c2b8;border-radius:8px;font-weight:750;background:#e5f3e8;color:#123f37;line-height:1.4}
+.key span{display:block;font-weight:500;font-size:.78rem;min-height:1.4em}
+.key:disabled{opacity:.5;cursor:default}
+.signal{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid #4d706a;padding-top:12px;font-size:.85rem}
+.signal b{color:var(--mint);font-family:var(--mono)}
+.trace{padding:clamp(18px,3vw,28px);min-width:0;display:flex;flex-direction:column}
+.trace h3{font-size:1.05rem}
+.sim-tools{flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:12px}
+.controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.mini{border:1px solid var(--rule);border-radius:5px;background:var(--white);padding:3px 7px;font-size:.8rem}
+.mini[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.fault{margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:.85rem;color:var(--muted)}
+.fault .mini{margin-right:6px}
+.log{padding:0;margin:0;flex:1 1 0;min-height:234px;overflow:auto;list-style:none}
+.log li{justify-content:flex-start;align-items:baseline;border-bottom:1px dotted var(--rule);padding:6px 0;font-size:.85rem}
+.log time{color:var(--teal);min-width:4.6em;font-size:.76rem;flex:none}
+.wires{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);background:var(--white);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.board-wrap{background:#dfebe4;padding:23px clamp(15px,4vw,50px)}
+.board-tit{margin:0 auto 6px;max-width:300px;color:#48625a;font-size:.75rem}
+.board{position:relative;max-width:300px;margin:auto;background:#205452;color:#e8f4eb;border:3px solid #123e3b;border-radius:13px;padding:17px 10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 32px}
+.board:before{content:"";position:absolute;width:40px;height:14px;border:2px solid #a8b2a7;background:#d9e0d7;top:-6px;left:22%;border-radius:2px}
+.pin{height:23px;display:flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:600 .77rem var(--mono);border-radius:4px;padding:0 4px;min-width:0}
+.pin:nth-child(even){flex-direction:row-reverse}
+.pin:before{content:"";width:8px;height:8px;border-radius:50%;background:#e8c27a;flex:none}
+span.pin{opacity:.55}.pin.gap{visibility:hidden}.pin[aria-pressed=true]{background:var(--mint);color:#0b4036}
+.pin-info{align-self:center;padding:clamp(20px,4vw,43px)}
+.pin-id{display:block;font-size:2.3rem;color:var(--teal);line-height:1.2}
+.pin-info h3{font-size:1.23rem;margin:8px 0}
+.pin-info p{color:var(--muted)}
+.tables{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px}
+.tablewrap{margin-top:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.87rem;line-height:1.5}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{background:#e1e7df}tbody th{white-space:nowrap}
+#seq-table tr.done td,#seq-table tr.done th{color:#8a9a95}
+#seq-table tr.now td,#seq-table tr.now th{background:#d7f1e3;font-weight:650}
+.note{font-size:.85rem;color:var(--muted);margin-top:12px}
+footer{border-top:1px solid var(--rule);padding:15px 0 35px;color:var(--muted);font-size:.85rem}
+@media(max-width:760px){.sim,.wires,.tables{grid-template-columns:1fr}.log{flex:none;height:170px;min-height:0}.board-wrap{padding:20px 30px}.pin-info{padding:18px 24px}.board{max-width:260px}}
+@media(max-width:385px){.console{padding:15px}.gauge{padding:9px 2px}.statusbar{flex-wrap:wrap}.tables{gap:19px}.key{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{font-size:10pt}.wrap{padding:0}header{padding:0 0 12px}nav,.controls,.keys,.fault{display:none}section{margin:16px 0;break-inside:avoid}.sim,.wires,.tables{grid-template-columns:1fr 1fr}.console,.gauge,.board{-webkit-print-color-adjust:exact;print-color-adjust:exact}.log{flex:none;height:auto}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <p class="meta">Arduino Uno / v3</p>
+  <h1>케이블 납 디핑기<br>결선과 동작</h1>
+  <p>원판 기어가 스테이션을 옮기고, 파레트 기어가 정해 둔 각도만큼 담갔다가 꺼냅니다.</p>
+</header>
+<nav aria-label="카드 목차"><a href="#simulation">동작 시뮬레이터</a><a href="#sequence">작업 시퀀스</a><a href="#wiring">핀 결선</a><a href="#lookup">결선표와 버튼</a></nav>
+<main>
+<section id="simulation"><h2>동작 시뮬레이터</h2>
+<p class="cap">전원을 막 넣은 상태에서 시작합니다. D11을 한 번 눌러 영점을 잡고, READY에서 한 번 더 누르면 작업이 시작됩니다.</p>
+<div class="sim" id="sim-panel">
+ <div class="console">
+  <div class="statusbar"><div><strong id="status" role="status">대기</strong><small id="phase-detail"></small></div><div class="led-set"><i id="led" class="led"></i><span>A4 LED <b id="lamp-text">꺼짐</b></span></div></div>
+  <div class="gauges">
+   <figure class="gauge"><figcaption><b>원판 기어</b><span id="hold-disk">토크 유지</span></figcaption>
+    <svg class="dial" viewBox="0 0 220 150" role="img" aria-label="원판 기어의 실제 각도"><circle class="ring" cx="110" cy="78" r="50"/><g id="ticks-disk"></g><line class="needle" id="needle-disk" x1="110" y1="78" x2="110" y2="35"/><circle class="hub" cx="110" cy="78" r="4"/></svg>
+    <div class="reading"><strong id="pos-disk">0.0°</strong><span id="at-disk"></span></div></figure>
+   <figure class="gauge"><figcaption><b>파레트 기어</b><span id="hold-pallet">전원 차단</span></figcaption>
+    <svg class="dial" viewBox="0 0 220 150" role="img" aria-label="파레트 기어의 실제 각도"><circle class="ring" cx="110" cy="78" r="50"/><g id="ticks-pallet"></g><line class="needle" id="needle-pallet" x1="110" y1="78" x2="110" y2="35"/><circle class="hub" cx="110" cy="78" r="4"/></svg>
+    <div class="reading"><strong id="pos-pallet">0.0°</strong><span id="at-pallet"></span></div></figure>
+  </div>
+  <div class="keys"><button type="button" class="key" id="work">D11 작동<span id="work-sub"></span></button><button type="button" class="key" id="home">D12 영점<span id="home-sub"></span></button></div>
+  <div class="keys three"><button type="button" class="key" id="down">A2 DOWN<span>시계 20°</span></button><button type="button" class="key" id="set">D10 SET<span id="set-sub"></span></button><button type="button" class="key" id="up">A3 UP<span>반시계 20°</span></button></div>
+  <div class="signal"><span>A0 홀센서 <b id="hall">670</b></span><span>A1 엔드스톱 <b id="endstop">open</b></span><span>EEPROM 딥 각도 <b id="dip">80°</b></span></div>
+ </div>
+ <div class="trace"><div class="sim-tools"><h3>최근 동작</h3><div class="controls" role="group" aria-label="모의 실행 제어"><button type="button" class="mini speed" data-speed="1" aria-pressed="true">1×</button><button type="button" class="mini speed" data-speed="8" aria-pressed="false">8×</button><button type="button" class="mini" id="reboot">재부팅</button></div></div>
+  <ol id="log" class="log" aria-label="최근 동작부터 표시한 경과 시간과 기록"></ol>
+  <p class="fault"><button type="button" class="mini" id="fault" aria-pressed="false">엔드스톱 접촉 불량</button>켜 두고 영점을 잡으면 원판이 엔드스톱에 닿은 채 60초를 버틴 뒤 FAULT가 됩니다.</p>
+ </div>
+</div>
+<p class="note">바늘은 기구의 실제 각도이고, 아래 숫자는 펌웨어가 기억하는 좌표입니다(시계 방향이 +). 영점 전에는 둘이 어긋나 있습니다. 속도는 설정값으로 계산한 공칭값(원판 112.5°/s, 파레트 58.6°/s)이고 홀센서 감지 폭은 모의값입니다. 재부팅해도 EEPROM의 딥 각도는 남습니다.</p>
+</section>
+<section id="sequence"><h2>작업 시퀀스</h2>
+<p class="cap">READY에서 D11을 누르면 아래 11개 동작을 차례로 실행하고, 끝나면 영점으로 돌아갑니다. 두 모터는 겹쳐 움직이지 않고 모터가 바뀔 때 0.5초를 둡니다.</p>
+<div class="tablewrap"><table id="seq-table"><thead><tr><th>#</th><th>단계</th><th>모터</th><th>동작</th></tr></thead><tbody id="seq-body"></tbody></table></div>
+<p class="note">딥 각도는 2-B와 2-C의 네 동작이 함께 쓰는 값입니다. SETTING에서 20°~120°로 바꿀 수 있고 EEPROM에 저장됩니다. 기본값은 80°입니다.</p>
+</section>
+<section id="wiring"><h2>핀 결선</h2><p class="cap">보드의 핀을 선택하면 연결 대상과 동작 조건을 볼 수 있습니다.</p>
+<div class="wires"><div class="board-wrap"><div class="board-tit"><span>Arduino Uno</span><span>USB ↑</span></div><div id="board" class="board" role="group" aria-label="Uno 핀 선택"></div></div>
+<div class="pin-info" aria-live="polite"><strong id="pin-id" class="pin-id">D8</strong><h3 id="pin-label"></h3><p id="pin-note"></p></div></div>
+</section>
+<section id="lookup"><h2>결선표와 버튼</h2><div class="tables"><div class="tablewrap"><table><thead><tr><th>핀</th><th>연결</th></tr></thead><tbody id="pin-table"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>상태</th><th>D11 작동</th><th>D12 영점</th><th>D10 SET</th><th>LED</th></tr></thead><tbody>
+<tr><th>부팅 직후</th><td>영점 실행</td><td>영점 실행</td><td>—</td><td>꺼짐</td></tr>
+<tr><th>영점 중</th><td>—</td><td>일시정지</td><td>—</td><td>꺼짐</td></tr>
+<tr><th>READY</th><td>작업 시작</td><td>영점 다시</td><td>SETTING 진입</td><td>꺼짐</td></tr>
+<tr><th>작업 중</th><td>—</td><td>일시정지</td><td>—</td><td>꺼짐</td></tr>
+<tr><th>일시정지</th><td>재개</td><td>작업을 버리고 영점</td><td>—</td><td>꺼짐</td></tr>
+<tr><th>SETTING</th><td>—</td><td>—</td><td>저장 (0°는 취소)</td><td>켜짐</td></tr>
+<tr><th>FAULT</th><td>영점 재시도</td><td>영점 재시도</td><td>—</td><td>꺼짐</td></tr></tbody></table>
+<p class="note">TB6600 DIP: SW1 OFF · SW2 ON · SW3 OFF(8분할, 1회전 1600펄스), SW4 ON · SW5 ON · SW6 OFF(1.5 A). 분할을 바꾸면 스케치의 <span class="mono">DISK_MICROSTEPS</span>와 <span class="mono">A_HALF_PERIOD_US</span>도 함께 바꿉니다.</p>
+<p class="note">TB6600의 VCC·GND에는 별도 DC 전원(시제품은 12 V 2.5 A)을 넣고, A+·A−와 B+·B−에는 멀티미터로 통전을 확인한 코일 쌍을 연결합니다. 원판 모터는 일시정지 때만 토크를 풉니다.</p></div></div>
+</section>
+<footer><a href="blog-post.md">제작기</a> · <a href="../v3/v3.ino">v3 펌웨어</a></footer>
+</main></div>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+
+/* ── 핀 결선 ─────────────────────────────────────────── */
+const wiring = {
+ D2:["TB6600 PUL+ · 원판 스텝","원판 스테퍼(17HS4401)의 펄스입니다. PUL−는 GND에 묶습니다. 8분할에서 1회전 1600펄스이고 반주기는 1000 µs입니다."],
+ D3:["TB6600 DIR+ · 원판 방향","HIGH가 시계 방향입니다(DISK_CW_LEVEL = HIGH). DIR−는 GND입니다. 방향이 반대로 나오면 이 상수를 뒤집거나 A+와 A−를 맞바꿉니다."],
+ D4:["ULN2003 IN1 · 파레트","28BYJ-48 파레트 모터의 첫 번째 상입니다. 하프스텝 8단계를 1500 µs 간격으로 넘깁니다. 멈추면 네 핀을 모두 LOW로 내려 전원을 끊습니다."],
+ D5:["ULN2003 IN2 · 파레트","28BYJ-48의 두 번째 상입니다. D4~D7 네 핀이 한 묶음으로 움직입니다."],
+ D6:["ULN2003 IN3 · 파레트","28BYJ-48의 세 번째 상입니다. D4~D7 네 핀이 한 묶음으로 움직입니다."],
+ D7:["ULN2003 IN4 · 파레트","28BYJ-48의 네 번째 상입니다. 회전 방향이 반대면 BYJ_CW_SEQUENCE_INCREMENT를 −1로 바꿉니다."],
+ D8:["TB6600 ENA+ · 원판 토크","LOW면 드라이버가 켜져 원판을 잡고, HIGH면 토크가 풀립니다. 전원을 넣을 때부터 LOW이고 일시정지 동안만 HIGH입니다. ENA−는 GND입니다."],
+ D9:["사용하지 않음","입력이 LOW로 고정되는 증상을 확인하는 동안 비워 둔 핀입니다."],
+ D10:["SET 버튼","버튼 반대쪽은 GND, 내부 풀업을 씁니다. READY에서 누르면 SETTING에 들어가고, 다시 누르면 딥 각도를 저장합니다."],
+ D11:["작동 버튼","버튼 반대쪽은 GND입니다. 부팅 직후에는 영점, READY에서는 작업 시작, 일시정지에서는 재개입니다."],
+ D12:["영점 버튼","버튼 반대쪽은 GND입니다. 움직이는 중에는 일시정지, 일시정지에서 한 번 더 누르면 작업을 버리고 영점으로 갑니다."],
+ A0:["홀센서 (아날로그)","파레트 기어의 영점 기준입니다. 실측값은 미감지 약 670, 감지 약 870이고 800 이상에서 감지, 740 이하에서 해제로 판정합니다."],
+ A1:["원판 엔드스톱","눌리면 GND가 되는 스위치이고 내부 풀업을 씁니다. 시리얼에 1초마다 PRESSED / open이 찍히므로 손으로 눌러 배선을 확인할 수 있습니다."],
+ A2:["DOWN 버튼","버튼 반대쪽은 GND입니다. SETTING에서 파레트를 시계 방향으로 20° 되돌립니다. 0° 아래로는 내려가지 않습니다."],
+ A3:["UP 버튼","버튼 반대쪽은 GND입니다. SETTING에서 파레트를 반시계 방향으로 20° 더 담급니다. 최대 120°입니다."],
+ A4:["SETTING 표시 LED","LED +를 연결하고 −는 GND로 보냅니다. 단품 LED에는 직렬 저항을 답니다. SETTING에 있는 동안만 켜집니다."],
+ GND:["공통 접지","TB6600의 PUL−·DIR−·ENA−, 다섯 버튼과 엔드스톱의 반대쪽, LED −, ULN2003 보드의 GND를 모두 Uno GND에 연결합니다."]
+};
+const left = ["","","","","","IOREF","RST","3V3","5V","GND","GND","VIN","","A0","A1","A2","A3","A4","A5"];
+const right = ["SCL","SDA","AREF","GND","D13","D12","D11","D10","D9","D8","","D7","D6","D5","D4","D3","D2","TX1","RX0"];
+function selectPin(pin) {
+ el("pin-id").textContent = pin;
+ [el("pin-label").textContent,el("pin-note").textContent] = wiring[pin];
+ document.querySelectorAll("[data-pin]").forEach(b => b.setAttribute("aria-pressed",String(b.dataset.pin === pin)));
+}
+left.forEach((name,row) => {
+ for (const pin of [name,right[row]]) {
+  const item = document.createElement(wiring[pin] ? "button" : "span");
+  item.className = pin ? "pin" : "pin gap"; item.textContent = pin || "·";
+  if (wiring[pin]) {
+   item.type = "button"; item.dataset.pin = pin; item.setAttribute("aria-label",pin+" "+wiring[pin][0]);
+   item.addEventListener("click",() => selectPin(pin));
+  }
+  el("board").append(item);
+ }
+});
+for (const [pin,[label]] of Object.entries(wiring)) {
+ const row = el("pin-table").insertRow();
+ const heading = document.createElement("th"); heading.scope = "row"; heading.textContent = pin; row.append(heading);
+ row.insertCell().textContent = label;
+}
+selectPin("D8");
+
+/* ── 펌웨어 상수 (v3.ino) ────────────────────────────── */
+const DISK_SPEED = 1e6/(2*1000)/1600*360;      // 반주기 1000 µs, 1회전 1600펄스 → 112.5°/s
+const PALLET_SPEED = 1e6/1500/4096*360;        // 하프스텝 1500 µs, 1회전 4096스텝 → 58.6°/s
+const GAP_MS = 500, HOME_TIMEOUT_MS = 60000, HOME_BACKOFF = 135, PALLET_HOME_OFFSET = -10;
+const ALIGN = 140, FIRST_DIP = -60, DISCHARGE = 18, DIP_WAIT_MS = 1000;
+const STEP_DEG = 20, MAX_INC = 6, DIP_DEFAULT = 80, HALL_ON = 800, HALL_OFF = 740;
+const SEQ = [
+ ["2-A","P",ALIGN,"파레트","정렬 · 시계 140°"],
+ ["2-B","D",FIRST_DIP,"원판","1차 입수 스테이션으로 · 반시계 60°"],
+ ["2-B","DIP",-1,"파레트","입수 · 반시계 {dip}°"],
+ ["2-B","W",DIP_WAIT_MS,"—","담금 1초"],
+ ["2-B","DIP",1,"파레트","복귀 · 시계 {dip}°"],
+ ["2-C","D",185,"원판","2차 입수 스테이션으로 · 시계 185°"],
+ ["2-C","DIP",1,"파레트","입수 · 시계 {dip}°"],
+ ["2-C","W",DIP_WAIT_MS,"—","담금 1초"],
+ ["2-C","DIP",-1,"파레트","복귀 · 반시계 {dip}°"],
+ ["2-D","DR",DISCHARGE,"원판","배출 각도로 · READY 기준 +18°"],
+ ["2-D","P",-160,"파레트","배출 · 반시계 160°"]
+];
+/* 모의 기구: 홀센서는 파레트 실제각 0°, 엔드스톱은 원판 실제각 0°에 둔다. */
+const HALL_SPAN = 12;
+const hallValue = phys => { const a = ((phys%360)+360)%360, d = Math.min(a,360-a); return Math.round(670+200*Math.max(0,1-d/HALL_SPAN)); };
+const PALLET_ZERO = HALL_SPAN*(1-(HALL_ON-670)/200) + PALLET_HOME_OFFSET; // 영점 직후 파레트의 실제각
+
+let s, speed = 1, lastTick = performance.now(), carry = 0, eepromDip = null, faulty = false;
+function log(message) {
+ const row = document.createElement("li"), time = document.createElement("time");
+ time.textContent = (s.now/1000).toFixed(2)+" s"; row.append(time,document.createTextNode(message));
+ const list = el("log"); list.prepend(row);
+ if (list.children.length > 90) list.lastElementChild.remove();
+ list.scrollTop = 0;
+}
+function boot() {
+ s = {now:0,active:0,state:"IDLE",paused:false,hall:false,endstop:false,
+      disk:{id:1,speed:DISK_SPEED,pos:0,phys:70,dir:0,rem:0,target:null},
+      pallet:{id:2,speed:PALLET_SPEED,pos:0,phys:95,dir:0,rem:0,target:null},
+      homeStage:0,mustClear:false,homeStart:0,touched:false,lastMotor:0,lastAct:0,
+      act:0,actStarted:false,waitStart:0,diskT:0,palletT:0,
+      setStage:0,setStarted:false,inc:0,dip:eepromDip ?? DIP_DEFAULT};
+ lastTick = performance.now(); carry = 0;
+ el("log").replaceChildren();
+ log("부팅 · 딥 각도 "+s.dip+"°"+(eepromDip === null ? " (기본값)" : " (EEPROM)")); sample(); render();
+}
+
+/* ── 모터 ────────────────────────────────────────────── */
+const busy = m => m.dir !== 0;
+function stopMotor(m) { m.dir = 0; m.rem = 0; m.target = null; }
+function startMotor(m,dir,amount) { stopMotor(m); if (amount > 0) { m.dir = dir; m.rem = amount; } }
+function moveTo(m,target) { const d = target-m.pos; startMotor(m,d >= 0 ? 1 : -1,Math.abs(d) < 1e-6 ? 0 : Math.abs(d)); if (busy(m)) m.target = target; }
+function remember() {
+ if (busy(s.disk)) { s.lastMotor = 1; s.lastAct = s.active; }
+ else if (busy(s.pallet)) { s.lastMotor = 2; s.lastAct = s.active; }
+}
+function stopAll() { remember(); stopMotor(s.disk); stopMotor(s.pallet); }
+function canStart(id) {
+ if (busy(s.disk) || busy(s.pallet)) return false;
+ return s.lastMotor === 0 || s.lastMotor === id || s.active-s.lastAct >= GAP_MS;
+}
+const motorOf = id => id === 1 ? s.disk : s.pallet;
+function startSeek(id,dir) { if (!canStart(id)) return false; startMotor(motorOf(id),dir,Infinity); remember(); return true; }
+function startPos(id,target) { if (!canStart(id)) return false; moveTo(motorOf(id),target); remember(); return true; }
+function drive(m,dt) {
+ if (!busy(m)) return;
+ const d = Math.min(m.speed*dt/1000,m.rem);
+ m.pos += m.dir*d; m.phys += m.dir*d; m.rem -= d;
+ if (m.id === 1 && m.phys < 0) m.phys = 0;           // 원판은 엔드스톱에서 기구적으로 막힌다
+ if (m.rem <= 1e-9) { if (m.target !== null) m.pos = m.target; stopMotor(m); }
+}
+function sample() {
+ const v = hallValue(s.pallet.phys);
+ if (!s.hall && v >= HALL_ON) s.hall = true; else if (s.hall && v <= HALL_OFF) s.hall = false;
+ s.hallV = v;
+ s.endstop = !faulty && s.disk.phys <= 1e-6;
+}
+
+/* ── 상태 기계 ───────────────────────────────────────── */
+function beginHome() {
+ stopAll(); s.paused = false; s.act = 0; s.actStarted = false;
+ s.homeStage = 0; s.mustClear = s.hall; s.homeStart = s.active; s.touched = false; s.state = "HOMING";
+ log("영점 시작 · 파레트 먼저, 그다음 원판");
+}
+function finishHome() {
+ s.disk.pos = s.pallet.pos = 0; s.diskT = s.palletT = 0; s.state = "READY";
+ log("READY · D11 작업 시작, D10 딥 각도 세팅");
+}
+function updateHome() {
+ if (s.active-s.homeStart >= HOME_TIMEOUT_MS) { stopAll(); s.state = "FAULT"; log("FAULT · 영점 60초 초과. 센서를 확인하고 다시 영점"); return; }
+ switch (s.homeStage) {
+  case 0:
+   if (s.mustClear) {
+    if (!s.hall) { s.mustClear = false; log("홀센서를 벗어남 · 다음 감지까지 반시계 탐색"); }
+    if (!busy(s.pallet)) startSeek(2,-1);
+    break;
+   }
+   if (s.hall) { stopMotor(s.pallet); s.pallet.pos = 0; s.homeStage = 1; log("파레트 홀센서 감지"); }
+   else if (!busy(s.pallet)) startSeek(2,-1);
+   break;
+  case 1: if (startPos(2,PALLET_HOME_OFFSET)) { s.homeStage = 2; log("파레트 반시계 10° 오프셋"); } break;
+  case 2: if (!busy(s.pallet)) s.homeStage = 3; break;
+  case 3:
+   if (s.endstop) { stopMotor(s.disk); s.disk.pos = 0; s.homeStage = 4; log("원판 엔드스톱 감지"); }
+   else if (!busy(s.disk)) { if (startSeek(1,-1)) log("원판 반시계로 엔드스톱 탐색"); }
+   else if (!s.touched && s.disk.phys <= 1e-6) { s.touched = true; log("원판이 엔드스톱에 닿았지만 A1은 open · 계속 구동"); }
+   break;
+  case 4: if (startPos(1,HOME_BACKOFF)) { s.homeStage = 5; log("원판 시계 135° 후퇴"); } break;
+  case 5: if (!busy(s.disk)) finishHome(); break;
+ }
+}
+const seqText = i => SEQ[i][4].replace("{dip}",s.dip);
+function updateWork() {
+ if (s.act >= SEQ.length) { log("작업 완료 · 영점으로 복귀"); beginHome(); return; }
+ const [,type,value] = SEQ[s.act];
+ if (!s.actStarted) {
+  if (type === "D" || type === "DR") {
+   const target = type === "DR" ? value : s.diskT+value;
+   if (!startPos(1,target)) return;
+   s.diskT = target;
+  } else if (type === "P" || type === "DIP") {
+   const target = s.palletT+(type === "DIP" ? value*s.dip : value);
+   if (!startPos(2,target)) return;
+   s.palletT = target;
+  } else s.waitStart = s.active;
+  s.actStarted = true; log("ACTION "+(s.act+1)+"/"+SEQ.length+" · "+SEQ[s.act][0]+" "+seqText(s.act));
+ }
+ const done = type === "W" ? s.active-s.waitStart >= value : (type === "D" || type === "DR") ? !busy(s.disk) : !busy(s.pallet);
+ if (done) { s.act++; s.actStarted = false; }
+}
+function setStageTo(n) { s.setStage = n; s.setStarted = false; }
+function updateSetting() {
+ const step = (id,target,next) => {
+  if (!s.setStarted) { if (startPos(id,target)) s.setStarted = true; }
+  else if (!busy(motorOf(id))) next();
+ };
+ switch (s.setStage) {
+  case 0: step(2,ALIGN,() => setStageTo(1)); break;
+  case 1: step(1,FIRST_DIP,() => { setStageTo(2); log("세팅 대기 · 현재 0° (UP/DOWN 20°씩, SET 저장)"); }); break;
+  case 3: step(2,ALIGN,() => setStageTo(4)); break;
+  case 4: step(1,DISCHARGE,() => beginHome()); break;
+ }
+}
+function press(key) {
+ advanceClock();
+ if (s.state === "SETTING") {
+  if (s.setStage === 2 && !busy(s.pallet)) {
+   if (key === "set") {
+    const dip = s.inc*STEP_DEG;
+    if (dip === 0) log("세팅 취소 · 딥 각도 "+s.dip+"° 유지");
+    else { s.dip = eepromDip = dip; log("세팅 저장 · 딥 각도 "+dip+"° (EEPROM)"); }
+    setStageTo(3); log("파레트를 정렬 위치로 올리고 원판을 배출 각도로");
+   } else if (key === "up" && s.inc < MAX_INC) {
+    if (startPos(2,ALIGN-(s.inc+1)*STEP_DEG)) { s.inc++; log("UP · 세팅값 "+s.inc*STEP_DEG+"°"); }
+   } else if (key === "down" && s.inc > 0) {
+    if (startPos(2,ALIGN-(s.inc-1)*STEP_DEG)) { s.inc--; log("DOWN · 세팅값 "+s.inc*STEP_DEG+"°"); }
+   }
+  }
+ } else if (key === "home") {
+  if (!s.paused && (s.state === "WORKING" || s.state === "HOMING")) { s.paused = true; log("일시정지 · 원판 토크 해제"); }
+  else beginHome();
+ } else if (key === "work") {
+  if (s.paused) { s.paused = false; log("재개 · 원판 토크 유지"); }
+  else if (s.state === "READY") { s.act = 0; s.actStarted = false; s.state = "WORKING"; log("작업 시작"); }
+  else if (s.state === "IDLE" || s.state === "FAULT") beginHome();
+ } else if (key === "set" && s.state === "READY") {
+  stopAll(); setStageTo(0); s.inc = 0; s.state = "SETTING"; log("SETTING 진입 · 2-A 정렬 후 원판을 1차 입수 스테이션으로");
+ }
+ render();
+}
+function tick(dt) {
+ s.now += dt; if (!s.paused) s.active += dt;
+ remember(); sample();
+ if (s.paused) return;
+ if (s.state === "HOMING") updateHome(); else if (s.state === "WORKING") updateWork(); else if (s.state === "SETTING") updateSetting();
+ remember(); drive(s.disk,dt); drive(s.pallet,dt);
+}
+function advance(ms) { carry += ms; while (carry >= 1) { tick(1); carry -= 1; } }
+function advanceClock() {
+ const now = performance.now();
+ advance(Math.min(now-lastTick,250)*speed); lastTick = now;
+}
+
+/* ── 화면 ────────────────────────────────────────────── */
+const SVG = "http://www.w3.org/2000/svg";
+function drawTicks(id,ticks) {
+ const g = el(id); g.replaceChildren();
+ for (const [angle,label,cls] of ticks) {
+  const r = angle*Math.PI/180, sin = Math.sin(r), cos = Math.cos(r);
+  const line = document.createElementNS(SVG,"line");
+  line.setAttribute("class","tick"+(cls ? " "+cls : ""));
+  line.setAttribute("x1",110+44*sin); line.setAttribute("y1",78-44*cos);
+  line.setAttribute("x2",110+56*sin); line.setAttribute("y2",78-56*cos);
+  const text = document.createElementNS(SVG,"text");
+  text.setAttribute("x",110+65*sin); text.setAttribute("y",78-65*cos+3);
+  text.setAttribute("text-anchor",sin > .15 ? "start" : sin < -.15 ? "end" : "middle");
+  text.textContent = label; g.append(line,text);
+ }
+}
+drawTicks("ticks-disk",[[-HOME_BACKOFF,"엔드스톱"],[FIRST_DIP,"1차 입수"],[0,"READY"],[DISCHARGE,"배출"],[FIRST_DIP+185,"2차 입수"]]);
+SEQ.forEach((row,i) => {
+ const tr = el("seq-body").insertRow(); tr.id = "seq"+i;
+ const th = document.createElement("th"); th.scope = "row"; th.className = "mono"; th.textContent = i+1; tr.append(th);
+ tr.insertCell().textContent = row[0]; tr.insertCell().textContent = row[3]; tr.insertCell();
+});
+const fmt = v => (v < -0.05 ? "−" : v > 0.05 ? "+" : "")+Math.abs(v).toFixed(1)+"°";
+const near = (a,b) => Math.abs(a-b) < 0.6;
+let drawnDip = null;
+function render() {
+ const st = s.state, setting = st === "SETTING", homed = st === "READY" || st === "WORKING" || setting;
+ const names = {IDLE:"대기 (영점 전)",HOMING:"영점 중",READY:"READY",WORKING:"작업 중",SETTING:"SETTING",FAULT:"FAULT"};
+ const title = s.paused ? "일시정지" : names[st];
+ if (el("status").textContent !== title) el("status").textContent = title;
+ let detail;
+ if (s.paused) detail = "D11 재개 · D12 작업을 버리고 영점. 원판을 손으로 움직였다면 영점을 다시 잡습니다.";
+ else if (st === "IDLE") detail = "D11이나 D12로 영점을 먼저 잡습니다.";
+ else if (st === "READY") detail = "D11 작업 시작 · D10 딥 각도 세팅";
+ else if (st === "FAULT") detail = "영점이 60초 안에 끝나지 않았습니다. 센서를 확인하고 D11이나 D12로 다시 시도합니다.";
+ else if (st === "WORKING") detail = s.act < SEQ.length ? "ACTION "+(s.act+1)+"/"+SEQ.length+" · "+SEQ[s.act][0]+" "+seqText(s.act) : "영점으로 복귀";
+ else if (st === "HOMING") detail = [s.mustClear ? "파레트가 홀센서를 벗어나는 중" : "파레트가 반시계로 홀센서 탐색","파레트 반시계 10° 오프셋","파레트 반시계 10° 오프셋",
+   s.touched ? "원판이 엔드스톱에 닿았지만 A1은 open · "+Math.ceil((HOME_TIMEOUT_MS-(s.active-s.homeStart))/1000)+"초 뒤 FAULT" : "원판이 반시계로 엔드스톱 탐색","원판 시계 135° 후퇴","원판 시계 135° 후퇴"][s.homeStage];
+ else detail = ["2-A 정렬 · 파레트 시계 140°","원판을 1차 입수 스테이션으로","세팅값 "+s.inc*STEP_DEG+"° · SET으로 저장"+(s.inc ? "" : " (0°는 취소)"),"파레트를 정렬 위치로 복원","원판을 배출 각도로 · 이어서 영점"][s.setStage];
+ el("phase-detail").textContent = detail;
+ el("led").className = "led"+(setting ? " on" : ""); el("lamp-text").textContent = setting ? "켜짐" : "꺼짐";
+
+ el("needle-disk").setAttribute("transform","rotate("+(s.disk.phys-HOME_BACKOFF)+" 110 78)");
+ el("needle-pallet").setAttribute("transform","rotate("+(s.pallet.phys-PALLET_ZERO)+" 110 78)");
+ el("pos-disk").textContent = fmt(s.disk.pos); el("pos-pallet").textContent = fmt(s.pallet.pos);
+ el("hold-disk").textContent = s.paused ? "토크 해제" : busy(s.disk) ? "구동 중" : "토크 유지";
+ el("hold-pallet").textContent = !s.paused && busy(s.pallet) ? "구동 중" : "전원 차단";
+ const d = s.disk.pos, p = s.pallet.pos;
+ el("at-disk").textContent = !homed ? (s.disk.phys <= 1e-6 ? "엔드스톱" : "좌표 미확정") : near(d,0) ? "READY 각도" : near(d,FIRST_DIP) ? "1차 입수 스테이션" : near(d,FIRST_DIP+185) ? "2차 입수 스테이션" : near(d,DISCHARGE) ? "배출 각도" : "이동 중";
+ el("at-pallet").textContent = !homed ? "좌표 미확정" : near(p,0) ? "영점" : near(p,ALIGN) ? "정렬 위치" : near(p,ALIGN-s.dip) || near(p,ALIGN+s.dip) ? "입수 "+s.dip+"°" : near(p,ALIGN-160) ? "배출 위치" : setting && s.setStage === 2 && !busy(s.pallet) ? "입수 "+s.inc*STEP_DEG+"°" : "이동 중";
+ if (drawnDip !== s.dip) {
+  drawnDip = s.dip;
+  drawTicks("ticks-pallet",[[ALIGN-160,"배출"],[0,"영점"],[ALIGN-s.dip,"1차","move"],[ALIGN,"정렬"],[ALIGN+s.dip,"2차","move"]]);
+  SEQ.forEach((row,i) => { el("seq"+i).cells[3].textContent = seqText(i); });
+ }
+ SEQ.forEach((row,i) => { el("seq"+i).className = st !== "WORKING" ? "" : i < s.act ? "done" : i === s.act ? "now" : ""; });
+
+ el("hall").textContent = s.hallV+(s.hall ? " · 감지" : " · 미감지");
+ el("endstop").textContent = s.endstop ? "PRESSED" : "open";
+ el("dip").textContent = s.dip+"°";
+ const idle = setting && s.setStage === 2 && !busy(s.pallet);
+ el("work").disabled = setting || (!s.paused && (st === "HOMING" || st === "WORKING"));
+ el("home").disabled = setting;
+ el("set").disabled = !(st === "READY" || idle);
+ el("up").disabled = !(idle && s.inc < MAX_INC); el("down").disabled = !(idle && s.inc > 0);
+ el("work-sub").textContent = s.paused ? "재개" : st === "READY" ? "작업 시작" : st === "IDLE" || st === "FAULT" ? "영점 실행" : "—";
+ el("home-sub").textContent = setting ? "—" : s.paused ? "작업을 버리고 영점" : st === "HOMING" || st === "WORKING" ? "일시정지" : "영점 실행";
+ el("set-sub").textContent = st === "READY" ? "세팅 진입" : setting ? (s.inc ? "저장" : "취소") : "—";
+}
+for (const key of ["work","home","set","up","down"]) el(key).addEventListener("click",() => press(key));
+document.querySelectorAll("[data-speed]").forEach(key => key.addEventListener("click",() => {
+ advanceClock(); speed = Number(key.dataset.speed);
+ document.querySelectorAll("[data-speed]").forEach(b => b.setAttribute("aria-pressed",String(b === key))); render();
+}));
+function setFault(on) { advanceClock(); faulty = on; el("fault").setAttribute("aria-pressed",String(on)); log(on ? "엔드스톱 접촉 불량 켬 · A1이 항상 open" : "엔드스톱 접촉 불량 끔"); render(); }
+el("fault").addEventListener("click",() => setFault(!faulty));
+el("reboot").addEventListener("click",boot); boot();
+
+/* 문서용 화면을 같은 순서로 재현한다: card.html?demo=work,20000,work,9000,freeze */
+for (const token of (new URLSearchParams(location.search).get("demo") || "").split(",").filter(Boolean)) {
+ if (token === "freeze") speed = 0;
+ else if (token === "fault") setFault(true);
+ else if (isNaN(token)) { lastTick = performance.now(); press(token); }
+ else { advance(Number(token)); lastTick = performance.now(); }
+}
+render();
+setInterval(() => { advanceClock(); render(); },40);
+</script></body></html>
