@@ -131,9 +131,10 @@ footer{border-top:1px solid var(--rule);padding:15px 0 35px;color:var(--muted);f
   <div class="statusbar"><div><strong id="status" role="status">대기</strong><small id="phase-detail"></small></div><div class="led-set"><i id="led" class="led"></i><span>A4 LED <b id="lamp-text">꺼짐</b></span></div></div>
   <div class="view">
    <figure class="stage">
-    <svg class="mech" viewBox="0 0 340 222" role="img" aria-label="정면에서 본 기구 개략도. 원판에 달린 파레트 받이와 파레트 기어, 그 아래의 납조">
+    <svg class="mech" viewBox="0 0 340 222" role="img" aria-label="정면에서 본 기구 개략도. 원판에 달린 파레트 받이와 한쪽이 깎인 파레트 기어, 오른쪽 위 투입 받침과 왼쪽 아래 배출 받침, 그 아래의 납조">
+     <defs><clipPath id="gear-cut"><rect x="152.1" y="66" width="44" height="52"/></clipPath></defs>
      <circle class="disk" cx="170" cy="92" r="62"/>
-     <g transform="rotate(-2.5 170 92)"><path class="tray" d="M90.2 117.8 L42.6 145.3 L38.1 137.6"/><path class="tray" d="M232.3 35.8 L266.9 15.8 L262.4 8"/></g>
+     <g transform="rotate(-2.5 170 92)"><path class="tray" d="M90.2 117.8 L42.6 145.3 L38.1 137.6"/><path class="tray" d="M232.3 35.8 L277.3 9.8"/></g>
      <rect class="pot-in" x="128" y="179" width="84" height="37"/>
      <g id="rot">
       <circle class="screw" cx="208.2" cy="53.8" r="1.7"/><circle class="screw" cx="208.2" cy="130.2" r="1.7"/><circle class="screw" cx="131.8" cy="130.2" r="1.7"/><circle class="screw" cx="131.8" cy="53.8" r="1.7"/>
@@ -145,16 +146,16 @@ footer{border-top:1px solid var(--rule);padding:15px 0 35px;color:var(--muted);f
        <line class="tip" id="tip-b" x1="146.5" y1="17.6" x2="146.5" y2="27.6"/>
        <line class="tip" id="tip-a" x1="146.5" y1="156.4" x2="146.5" y2="166.4"/>
        <rect class="strip" x="143" y="43.13" width="7" height="97.74" rx="1.5"/>
-       <line class="rack" x1="149.3" y1="44.4" x2="149.3" y2="139.6"/>
+       <line class="rack" x1="149.3" y1="50.11" x2="149.3" y2="133.89"/>
       </g>
       <rect class="arm" x="150" y="46" width="15" height="13" rx="2.5"/><rect class="arm" x="150" y="125" width="15" height="13" rx="2.5"/>
       <rect class="sensor" id="hall-mark" x="194" y="88.5" width="5" height="7" rx="1"/>
-      <g id="gear"><circle class="teeth" cx="170" cy="92" r="20"/><circle class="gear-body" cx="170" cy="92" r="18.4"/><circle class="gear-hub" cx="170" cy="92" r="5"/><circle class="magnet" cx="184.5" cy="92" r="2"/></g>
+      <g id="gear"><g id="gear-rim" clip-path="url(#gear-cut)"><circle class="teeth" cx="170" cy="92" r="20"/><circle class="gear-body" cx="170" cy="92" r="18.4"/><path class="gear-body" d="M170 92 L152.1 79.5 V104.5 Z"/></g><circle class="gear-hub" cx="170" cy="92" r="5"/><circle class="magnet" cx="184.5" cy="92" r="2"/></g>
      </g>
      <rect class="solder" x="128" y="185" width="84" height="31"/>
      <path class="pot" d="M125.5 178 V217.5 H214.5 V178"/>
      <g transform="rotate(-2.5 170 92)"><rect class="sensor" id="stop-mark" x="-3" y="-4" width="6" height="8" rx="1" transform="translate(179.8 30.3) rotate(9)"/></g>
-     <text x="184" y="17">A1 엔드스톱</text><text x="223" y="205">납조</text>
+     <text x="184" y="17">A1 엔드스톱</text><text x="223" y="205">납조</text><text x="275" y="27">투입</text><text x="31" y="163">배출</text>
     </svg>
     <figcaption>정면에서 본 개략도 · 치수와 받침 · 센서 위치는 그림용</figcaption>
    </figure>
@@ -172,7 +173,8 @@ footer{border-top:1px solid var(--rule);padding:15px 0 35px;color:var(--muted);f
   <p class="fault"><button type="button" class="mini" id="fault" aria-pressed="false">엔드스톱 접촉 불량</button>켜 두고 영점을 잡으면 원판이 엔드스톱에 닿은 채 60초를 버틴 뒤 FAULT가 됩니다.</p>
  </div>
 </div>
-<p class="note">그림은 작동 영상에서 본 구조에 펌웨어의 각도를 입힌 것입니다. 원판과 함께 도는 받이가 파레트를 잡고, 가운데 파레트 기어가 파레트를 길이 방향으로 밉니다. 전선은 깊이 방향으로 나란히 물려 있어 정면에서는 한 가닥으로 겹쳐 보이고, 납에 잠긴 끝은 은색으로 바뀝니다. 두 입수 자세는 수직을 사이에 두고 2.5°씩 기운다고 놓았고, 파레트 길이와 납 표면 높이, 받침, 엔드스톱과 홀센서(기어 옆 네모, 기어의 점이 지나가면 감지)의 위치는 그림용입니다. READY가 되면 새 파레트를 끼워 둔 것으로 봅니다.</p>
+<p class="note">그림은 정면 사진과 작동 영상에서 본 구조에 펌웨어의 각도를 입힌 것입니다. 원판과 함께 도는 받이가 파레트를 잡고, 가운데 파레트 기어가 파레트를 길이 방향으로 밉니다. 전선은 깊이 방향으로 나란히 물려 있어 정면에서는 한 가닥으로 겹쳐 보이고, 납에 잠긴 끝은 은색으로 바뀝니다.</p>
+<p class="note">파레트 기어는 한쪽이 깎여 있고, 영점에서는 그 면이 받이를 향합니다. READY가 되면 오른쪽 위 투입 받침에 올린 새 파레트가 그 틈으로 미끄러져 내려와 초기 위치에 걸립니다. 2-A에서 기어가 시계 방향으로 돌면 깎인 면이 지나간 뒤 이가 랙 끝을 물어 파레트를 가운데로 끌어오고, 2-D에서는 왼쪽 배출 받침으로 밀어냅니다. 깎인 면이 랙을 놓는 범위(영점에서 ±20°), 두 입수 자세가 수직에서 2.5°씩 기운다는 것, 파레트 길이와 납 표면 높이, 받침, 엔드스톱과 홀센서(기어 옆 네모, 기어의 점이 지나가면 감지)의 위치는 그림용 가정입니다.</p>
 <p class="note">아래 숫자는 펌웨어가 기억하는 좌표입니다(시계 방향이 +). 영점 전에는 실제 자세와 어긋나 있습니다. 속도는 설정값으로 계산한 공칭값(원판 112.5°/s, 파레트 58.6°/s)이고 홀센서 감지 폭은 모의값입니다. 재부팅해도 EEPROM의 딥 각도는 남습니다.</p>
 </section>
 <section id="sequence"><h2>작업 시퀀스</h2>
@@ -271,14 +273,19 @@ const HALL_SPAN = 12;
 const hallValue = phys => { const a = ((phys%360)+360)%360, d = Math.min(a,360-a); return Math.round(670+200*Math.max(0,1-d/HALL_SPAN)); };
 const PALLET_ZERO = HALL_SPAN*(1-(HALL_ON-670)/200) + PALLET_HOME_OFFSET; // 영점 직후 파레트의 실제각
 /* 기구 그림(SVG 단위). 1차 입수 자세에서 받이가 기어 왼쪽에 오고, 185° 떨어진 두 입수 자세가
-   수직을 사이에 두고 TILT씩 기운다고 놓는다. 파레트는 피치 반지름 GEAR_R인 기어에 물려
-   기어 1°마다 K만큼 길이 방향으로 움직이고, 정렬 위치에서 ENGAGE보다 멀어지면 기어에서 풀린다. */
+   수직을 사이에 두고 TILT씩 기운다고 놓는다. 영점에서는 기어의 깎인 면이 받이를 향해 이가 닿지 않는다.
+   오른쪽 위 받침에서 미끄러져 내려온 파레트는 그 틈을 지나 랙 끝이 기어 앞에 오는 자리에 걸린다.
+   기어가 시계로 FLAT만큼 돌아 첫 이가 랙 끝을 물면, 그때부터 기어 1°마다 K만큼 길이 방향으로 움직인다.
+   랙 길이는 반쪽이 RACK(도)이고, 그 밖으로 나가면 기어에서 풀린다. */
 const CX = 170, CY = 92, GEAR_R = 20, K = GEAR_R*Math.PI/180, STRIP_OFFSET = 23.5;
 const WIRE_HALF = 74.4, SOLDER_Y = 185, POT_X0 = 128, POT_X1 = 212;
-const ENGAGE = ALIGN;                          // 끼워 둔 자리(정렬 140° 전)가 곧 파레트 끝이 기어에 닿는 자리. 그림의 파레트 반길이 = ALIGN*K
+const FLAT = 20;                               // 깎인 면이 랙을 놓고 있는 범위: 영점에서 ±20°(그림용 가정)
+const RACK = ALIGN-FLAT;                       // 정렬 140° = 헛도는 20° + 랙을 끄는 120°. 그림의 랙 반길이 = RACK*K
+const SLIDE_MS = 700, SLIDE_FROM = 160;        // 새 파레트가 받침에서 미끄러져 들어오는 시간과 거리
+const FALL = 400;                              // 풀린 파레트가 비탈을 따라 미끄러지는 가속(SVG 단위/s²)
 const TILT = (185-180)/2;
 const PSI0 = HOME_BACKOFF + FIRST_DIP + TILT;  // 원판 실제각에서 빼면 수직 기준 자세각이 된다
-const noPallet = () => ({on:false,s:0,tin:[false,false],free:false,freeAt:0,bornAt:0});
+const noPallet = () => ({on:false,s:0,tin:[false,false],free:false,freeAt:0,bornAt:0,ref:0,landed:false,caught:false,out:-1,dir:0,v:0,pull:0});
 
 let s, speed = 1, lastTick = performance.now(), carry = 0, eepromDip = null, faulty = false;
 function log(message) {
@@ -322,26 +329,45 @@ function drive(m,dt) {
  const d = Math.min(m.speed*dt/1000,m.rem);
  m.pos += m.dir*d; m.phys += m.dir*d; m.rem -= d;
  if (m.id === 1 && m.phys < 0) m.phys = 0;           // 원판은 엔드스톱에서 기구적으로 막힌다
- if (m.id === 2) slidePallet(m.dir*d);
+ if (m.id === 2) meshPallet();
  if (m.rem <= 1e-9) { if (m.target !== null) m.pos = m.target; stopMotor(m); }
 }
 /* ── 파레트(전선을 문 판) ────────────────────────────── */
 const psi = () => s.disk.phys-PSI0;                   // 받이가 기어 왼쪽에서 수직일 때 0, 시계 방향이 +
+function palShift() {                                 // 기어와 상관없이 미끄러진 거리(SVG 단위, 랙 좌표와 같은 방향)
+ const p = s.pal;
+ if (p.free) { const t = (s.now-p.freeAt)/1000; return p.dir*(p.v*t+p.pull*t*t/2); }
+ const t = Math.min(1,(s.now-p.bornAt)/SLIDE_MS);
+ return SLIDE_FROM*(1-t*t);                           // 받침 위에서 출발해 점점 빨라지다 초기 위치에 걸린다
+}
 function tipPos(end) {                                // end −1: 1차에 담그는 끝, +1: 2차에 담그는 끝
- const r = psi()*Math.PI/180, a = s.pal.s*K+end*WIRE_HALF;
+ const r = psi()*Math.PI/180, a = s.pal.s*K+palShift()+end*WIRE_HALF;
  return [CX-STRIP_OFFSET*Math.cos(r)+a*Math.sin(r), CY-STRIP_OFFSET*Math.sin(r)-a*Math.cos(r)];
 }
-function slidePallet(delta) {
+function releasePallet() {
+ const p = s.pal, c = Math.cos(psi()*Math.PI/180), lying = psi() > 45 && psi() < 95;
+ p.free = true; p.freeAt = s.now;
+ p.dir = c > 0.1 ? -1 : c < -0.1 ? 1 : 0;             // 기어가 놓으면 받이의 내리막 쪽으로 미끄러진다
+ p.pull = Math.abs(c)*FALL*Math.abs(p.dir); p.v = p.dir === p.out ? PALLET_SPEED*K : 0;
+ log(!p.caught ? "걸려 있던 파레트가 반시계로 도는 기어에 밀려 나옴"
+  : p.out < 0 && lying ? "파레트가 기어에서 풀려 왼쪽 배출 받침으로 나옴" : "파레트가 기어에서 풀림 · 배출 자세가 아님");
+}
+function meshPallet() {
  const p = s.pal; if (!p.on || p.free) return;
- p.s += delta;
- if (delta*p.s > 0 && Math.abs(p.s) >= ENGAGE-0.5) {     // 끼워 둔 자리까지 밀려 나오면 마지막 이가 빠진다
-  p.free = true; p.freeAt = s.now;
-  log(p.s < 0 && psi() > 45 && psi() < 95 ? "파레트가 기어에서 풀려 받침 쪽으로 나옴" : "파레트가 기어에서 풀림 · 배출 자세가 아님");
+ const g = s.pallet.phys-p.ref;                       // 파레트를 받은 뒤 기어가 돈 각도(시계 +)
+ if (!p.caught) {                                     // 아직 초기 위치에 걸려 있다
+  if (g >= FLAT) p.caught = true;                     // 깎인 면이 지나가고 첫 이가 랙 끝을 문다
+  else if (g < -FLAT-0.5) releasePallet();            // 반시계로 돌면 반대쪽 이가 랙 끝을 밀어낸다
+  return;
  }
+ if (g < FLAT-0.5) { p.out = -1; releasePallet(); }   // 랙 끝까지 밀려 나와 깎인 면 위에 놓인다
+ else if (g > FLAT+2*RACK+0.5) { p.out = 1; releasePallet(); }
+ else p.s = Math.max(-RACK,Math.min(RACK,g-ALIGN));
 }
 function updatePallet() {
  const p = s.pal; if (!p.on) return;
  if (p.free) { if (s.now-p.freeAt > 900) p.on = false; return; }
+ if (!p.landed && s.now-p.bornAt >= SLIDE_MS) { p.landed = true; log("새 파레트가 오른쪽 위 받침에서 미끄러져 내려와 초기 위치에 걸림"); }
  [-1,1].forEach((end,i) => {
   if (p.tin[i]) return;
   const [x,y] = tipPos(end);
@@ -363,7 +389,7 @@ function beginHome() {
 }
 function finishHome() {
  s.disk.pos = s.pallet.pos = 0; s.diskT = s.palletT = 0; s.state = "READY";
- s.pal = {...noPallet(),on:true,s:-ALIGN,bornAt:s.now};      // 작업자가 새 파레트를 기어에 닿을 때까지 끼워 둔다
+ s.pal = {...noPallet(),on:true,s:-RACK,bornAt:s.now,ref:s.pallet.phys};   // 작업자가 오른쪽 위 받침에 새 파레트를 올려 둔다
  log("READY · D11 작업 시작, D10 딥 각도 세팅");
 }
 function updateHome() {
@@ -468,6 +494,7 @@ SEQ.forEach((row,i) => {
  const th = document.createElement("th"); th.scope = "row"; th.className = "mono"; th.textContent = i+1; tr.append(th);
  tr.insertCell().textContent = row[0]; tr.insertCell().textContent = row[3]; tr.insertCell();
 });
+el("gear-rim").setAttribute("transform","rotate("+(-PALLET_ZERO).toFixed(2)+" "+CX+" "+CY+")");   // 영점에서 깎인 면이 받이를 향한다
 const fmt = v => (v < -0.05 ? "−" : v > 0.05 ? "+" : "")+Math.abs(v).toFixed(1)+"°";
 const near = (a,b) => Math.abs(a-b) < 0.6;
 let drawnDip = null;
@@ -493,8 +520,8 @@ function render() {
  const pal = s.pal, touching = s.disk.phys <= 1e-6;
  el("pal").style.display = pal.on ? "" : "none";
  if (pal.on) {
-  el("pal").setAttribute("transform","translate(0 "+(-pal.s*K).toFixed(2)+")");
-  el("pal").setAttribute("opacity",(pal.free ? Math.max(0,1-(s.now-pal.freeAt)/900) : Math.min(1,(s.now-pal.bornAt)/400)).toFixed(2));
+  el("pal").setAttribute("transform","translate(0 "+(-pal.s*K-palShift()).toFixed(2)+")");
+  el("pal").setAttribute("opacity",(pal.free ? Math.max(0,1-(s.now-pal.freeAt)/900) : Math.min(1,(s.now-pal.bornAt)/200)).toFixed(2));
   el("tip-a").setAttribute("class","tip"+(pal.tin[0] ? " tinned" : "")); el("tip-b").setAttribute("class","tip"+(pal.tin[1] ? " tinned" : ""));
  }
  el("hall-mark").setAttribute("class","sensor"+(s.hall ? " on" : ""));
